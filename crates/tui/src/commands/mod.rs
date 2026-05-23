@@ -24,6 +24,7 @@ mod queue;
 mod rename;
 mod restore;
 mod review;
+mod rtk;
 mod session;
 pub mod share;
 mod skills;
@@ -499,6 +500,12 @@ pub const COMMANDS: &[CommandInfo] = &[
         description_id: MessageId::CmdReviewDescription,
     },
     CommandInfo {
+        name: "rtk",
+        aliases: &["token", "yaliu"],
+        usage: "/rtk [status|on|off]",
+        description_id: MessageId::CmdRtkDescription,
+    },
+    CommandInfo {
         name: "restore",
         aliases: &[],
         usage: "/restore [N]",
@@ -638,6 +645,7 @@ pub fn execute(cmd: &str, app: &mut App) -> CommandResult {
         "skills" | "jinengliebiao" => skills::list_skills(app, arg),
         "skill" | "jineng" => skills::run_skill(app, arg),
         "review" | "shencha" => review::review(app, arg),
+        "rtk" | "token" | "yaliu" => rtk::rtk(app, arg),
         "restore" => restore::restore(app, arg),
 
         // Profile switch (#390)

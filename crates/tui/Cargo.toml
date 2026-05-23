@@ -8,11 +8,12 @@ description = "Terminal UI for DeepSeek"
 default-run = "deepseek-tui"
 
 [features]
-default = ["tui", "json", "toml"]
+default = ["tui", "json", "toml", "rtk"]
 tui = ["dep:schemaui", "schemaui/tui", "json", "toml"]
 web = ["dep:schemaui", "schemaui/web", "json", "toml"]
 json = ["schemaui/json"]
 toml = ["schemaui/toml"]
+rtk = ["dep:deepseek-rtk"]
 
 [[bin]]
 name = "deepseek-tui"
@@ -71,6 +72,7 @@ pdf-extract = "0.7"
 tar = "0.4"
 flate2 = "1.1"
 sha2 = "0.10"
+deepseek-rtk = { path = "../rtk", optional = true }
 
 [dev-dependencies]
 wiremock = "0.6"

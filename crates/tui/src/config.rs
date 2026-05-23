@@ -17,6 +17,24 @@ use crate::audit::log_sensitive_event;
 use crate::features::{Features, FeaturesToml, is_known_feature_key};
 use crate::hooks::HooksConfig;
 
+/// RTK output compression configuration.
+/// This struct will be re-exported from the deepseek-rtk crate in Phase 2.
+#[derive(Debug, Clone, Deserialize, Default)]
+pub struct RtkConfig {
+    /// Enable RTK output compression
+    #[serde(default)]
+    pub enabled: Option<bool>,
+    /// Optional custom TOML filter directory
+    #[serde(default)]
+    pub filters_dir: Option<String>,
+    /// Optional SQLite tracking database path
+    #[serde(default)]
+    pub tracking_db: Option<String>,
+    /// Commands that skip compression even if matched
+    #[serde(default)]
+    pub passthrough: Option<Vec<String>>,
+}
+
 pub const DEFAULT_MAX_SUBAGENTS: usize = 10;
 pub const MAX_SUBAGENTS: usize = 20;
 /// Default per-step DeepSeek API timeout for sub-agent requests, in seconds.
@@ -969,6 +987,10 @@ pub struct Config {
     #[serde(default)]
     pub hooks: Option<HooksConfig>,
 
+    /// RTK output compression configuration
+    #[serde(default)]
+    pub rtk: Option<RtkConfig>,
+
     /// Provider-specific credentials and defaults shared with the `deepseek` facade.
     #[serde(default)]
     pub providers: Option<ProvidersConfig>,
@@ -1902,6 +1924,23 @@ impl Config {
     /// Get hooks configuration, returning default if not configured.
     pub fn hooks_config(&self) -> HooksConfig {
         self.hooks.clone().unwrap_or_default()
+    }
+
+    /// Get RTK configuration. Returns None if RTK is not configured.
+    #[must_use]
+    pub fn rtk_config(&self) -> Option<&RtkConfig> {
+        self.rtk.as_ref()
+    }
+
+    /// Check if RTK output compression is enabled.
+    /// Respects config.rtk.enabled and DEEPSEEK_RTK env var override.
+    #[must_use]
+    pub fn is_rtk_enabled(&self) -> bool {
+        // Env var override takes priority
+        if let Ok(val) = std::env::var("DEEPSEEK_RTK") {
+            return val == "1" || val.eq_ignore_ascii_case("true");
+        }
+        self.rtk.as_ref().and_then(|r| r.enabled).unwrap_or(false)
     }
 
     /// Resolve the notifications configuration with defaults applied.

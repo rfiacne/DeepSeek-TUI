@@ -1453,6 +1453,18 @@ impl Engine {
         ctx.search_provider = self.config.search_provider;
         ctx.search_api_key = self.config.search_api_key.clone();
 
+        // Wire RTK output compressor.
+        if self.config.is_rtk_enabled() {
+            match deepseek_rtk::RtkFilter::new(self.config.rtk_config()) {
+                Ok(filter) => {
+                    ctx.rtk_filter = Some(std::sync::Arc::new(filter));
+                }
+                Err(e) => {
+                    tracing::warn!("RTK filter initialization failed: {}", e);
+                }
+            }
+        }
+
         let policy = sandbox_policy_for_mode(mode, &self.session.workspace);
         let mut ctx = ctx.with_elevated_sandbox_policy(policy);
         if matches!(mode, AppMode::Plan) {
