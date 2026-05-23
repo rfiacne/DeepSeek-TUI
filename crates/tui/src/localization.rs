@@ -290,6 +290,7 @@ pub enum MessageId {
     CmdRestoreDescription,
     CmdRetryDescription,
     CmdReviewDescription,
+    CmdRtkDescription,
     CmdRlmDescription,
     CmdSaveDescription,
     CmdForkDescription,
@@ -963,6 +964,7 @@ fn english(id: MessageId) -> &'static str {
         }
         MessageId::CmdRetryDescription => "Retry the last request",
         MessageId::CmdReviewDescription => "Run a structured code review on a file, diff, or PR",
+        MessageId::CmdRtkDescription => "View RTK token savings status and toggle output compression",
         MessageId::CmdRlmDescription => "Open a persistent RLM context: /rlm [0-3] <file_or_text>",
         MessageId::CmdSaveDescription => "Save session to file",
         MessageId::CmdForkDescription => "Fork the active conversation into a sibling session",
@@ -1349,6 +1351,7 @@ fn japanese(id: MessageId) -> Option<&'static str> {
         }
         MessageId::CmdRetryDescription => "直前のリクエストを再試行",
         MessageId::CmdReviewDescription => "ファイル・diff・PR に対して構造化コードレビューを実行",
+        MessageId::CmdRtkDescription => "RTK トークン節約状況を表示し、出力圧縮を切り替え",
         MessageId::CmdRlmDescription => "永続 RLM コンテキストを開く: /rlm [0-3] <file_or_text>",
         MessageId::CmdSaveDescription => "セッションをファイルに保存",
         MessageId::CmdForkDescription => "現在の会話を兄弟セッションに fork",

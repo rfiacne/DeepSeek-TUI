@@ -542,6 +542,22 @@ default_text_model = "deepseek-ai/deepseek-v4-pro"
 # # condition = { type = "tool_category", category = "shell" }
 
 # ─────────────────────────────────────────────────────────────────────────────────
+# RTK Output Compression
+# ─────────────────────────────────────────────────────────────────────────────────
+# When enabled, shell command output (git status, cargo build, docker ps, etc.)
+# is compressed before reaching the LLM context, saving 60-90% of tokens on
+# every tool call. Based on RTK (Rust Token Killer) filtering logic.
+#
+# [rtk]
+# enabled = true
+# Optional: custom TOML filter directory (overrides built-in filters)
+# filters_dir = "~/.deepseek/rtk-filters/"
+# Optional: SQLite database for tracking token savings
+# tracking_db = "~/.deepseek/rtk-tracking.db"
+# Optional: commands that should skip compression even if they match
+# passthrough = ["cat", "less", "vim"]
+
+# ─────────────────────────────────────────────────────────────────────────────────
 # Runtime API (`deepseek serve --http`) (#561)
 # ─────────────────────────────────────────────────────────────────────────────────
 # Tuning knobs for the local HTTP/SSE daemon. The server binds to 127.0.0.1

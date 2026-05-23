@@ -80,6 +80,9 @@ pub struct ShellResult {
     /// Whether the command was blocked by sandbox restrictions.
     #[serde(default)]
     pub sandbox_denied: bool,
+    /// Whether RTK compression was applied to the output.
+    #[serde(default)]
+    pub rtk_compressed: bool,
 }
 
 /// Compact, UI-oriented view of a tracked background shell job.
@@ -2027,7 +2030,36 @@ impl ToolSpec for ExecShellTool {
         };
 
         match result {
-            Ok(result) => {
+            Ok(mut result) => {
+                // === RTK Compression ===
+                if let Some(rtk) = &context.rtk_filter {
+                    let rtk_result = rtk.apply(&command, &result.stdout, &result.stderr);
+                    if rtk_result.compressed {
+                        result.stdout = rtk_result.stdout;
+                        result.stderr = rtk_result.stderr;
+                        result.stdout_len = rtk_result.original_stdout_len;
+                        result.stderr_len = rtk_result.original_stderr_len;
+                        result.stdout_omitted = rtk_result
+                            .original_stdout_len
+                            .saturating_sub(result.stdout.len());
+                        result.stderr_omitted = rtk_result
+                            .original_stderr_len
+                            .saturating_sub(result.stderr.len());
+                        result.stdout_truncated = false;
+                        result.stderr_truncated = false;
+                        result.rtk_compressed = true;
+                        tracing::debug!(
+                            target: "rtk",
+                            command = %command,
+                            filter = ?rtk_result.filter_name,
+                            original = rtk_result.original_stdout_len,
+                            compressed = result.stdout.len(),
+                            tokens_saved = rtk_result.tokens_saved,
+                            "RTK compressed output"
+                        );
+                    }
+                }
+
                 let backgrounded_foreground =
                     !background && !interactive && result.status == ShellStatus::Running;
                 if (background || backgrounded_foreground)

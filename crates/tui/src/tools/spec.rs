@@ -169,6 +169,11 @@ pub struct ToolContext {
     pub workshop_vars: Option<
         std::sync::Arc<tokio::sync::Mutex<crate::tools::large_output_router::WorkshopVariables>>,
     >,
+
+    /// RTK output compressor. When `Some`, shell command results that match
+    /// configured filter patterns are compressed before returning to the
+    /// model-visible context.
+    pub rtk_filter: Option<std::sync::Arc<deepseek_rtk::RtkFilter>>,
 }
 
 impl ToolContext {
@@ -202,6 +207,7 @@ impl ToolContext {
             search_provider: crate::config::SearchProvider::default(),
             search_api_key: None,
             workshop_vars: None,
+            rtk_filter: None,
         }
     }
 
@@ -238,6 +244,7 @@ impl ToolContext {
             search_provider: crate::config::SearchProvider::default(),
             search_api_key: None,
             workshop_vars: None,
+            rtk_filter: None,
         }
     }
 
@@ -274,6 +281,7 @@ impl ToolContext {
             search_provider: crate::config::SearchProvider::default(),
             search_api_key: None,
             workshop_vars: None,
+            rtk_filter: None,
         }
     }
 
